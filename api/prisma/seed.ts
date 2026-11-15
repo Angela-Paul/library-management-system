@@ -1,5 +1,5 @@
 import { PrismaClient } from '@prisma/client';
-
+import * as bcrypt from 'bcrypt';
 const prisma = new PrismaClient();
 
 async function main() {
@@ -59,7 +59,19 @@ async function main() {
     });
   }
 
-  console.log('Seeded 4 genres and 16 books');
+  const librarianPassword = await bcrypt.hash('Librarian123!', 10);
+  await prisma.user.upsert({
+    where: { email: 'librarian@library.com' },
+    update: {},
+    create: {
+      email: 'librarian@library.com',
+      name: 'Head Librarian',
+      password: librarianPassword,
+      role: 'LIBRARIAN',
+    },
+  });
+
+  console.log('Seeded 4 genres, 16 books and 1 librarian');
 }
 
 main()
