@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-
+import { useReadingList } from '../context/ReadingListContext.jsx'
 const API_URL = import.meta.env.VITE_API_URL
 
 export default function BookDetail() {
   const { id } = useParams()
+  const { readingList, dispatch } = useReadingList() 
   const [book, setBook] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -52,8 +53,23 @@ export default function BookDetail() {
           )}
           <p>
             <strong>Copies:</strong> {book.availableCopies} available of{' '}
-            {book.totalCopies}
+                       {book.totalCopies}
           </p>
+          {readingList.some((b) => b.id === book.id) ? (
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'REMOVE_BOOK', payload: book.id })}
+            >
+              Remove from reading list
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => dispatch({ type: 'ADD_BOOK', payload: book })}
+            >
+              Add to reading list
+            </button>
+          )}
         </div>
       )}
     </div>
