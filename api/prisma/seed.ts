@@ -71,7 +71,20 @@ async function main() {
     },
   });
 
-  console.log('Seeded 4 genres, 16 books and 1 librarian');
+  const spaces = [
+    { name: 'Room A', capacity: 4 },
+    { name: 'Room B', capacity: 8 },
+    { name: 'Quiet Study Pod', capacity: 1 },
+  ];
+  for (const s of spaces) {
+    await prisma.space.upsert({
+      where: { name: s.name },
+      update: {},
+      create: s,
+    });
+  }
+
+  console.log('Seeded 4 genres, 16 books, 1 librarian and 3 spaces');
 }
 
 main()
