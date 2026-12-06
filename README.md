@@ -1,29 +1,81 @@
 # Library Management System
 
-A NestJS + Prisma + PostgreSQL (Neon) backend for managing a library's book catalog.
+A full-stack library platform where patrons browse and search a book catalog, build a reading list, request to borrow books, and book study spaces, while librarians manage requests, returns and fines.
 
-## Setup
+**SDG alignment:** SDG 4, Quality Education. The system makes books and quiet study spaces easier to find and reserve, supporting access to learning resources.
 
+## Live Demo
+
+- **Frontend:** `PASTE-FRONTEND-URL-HERE`
+- **Backend API:** `PASTE-BACKEND-URL-HERE`
+- **Librarian test login:** `librarian@library.com` / `Librarian123!`
+
+## Features
+
+**Patrons**
+- Browse the catalog in a responsive grid
+- Live search by title or author (debounced) and filter by genre
+- Book detail page
+- Reading list saved in the browser (add, remove, clear)
+- Register and log in with JWT authentication
+- Book a study space (protected page)
+- Submit borrow requests
+
+**Librarians**
+- Role-based access (PATRON / LIBRARIAN) enforced on the server with guards
+- Create, update and delete books and genres
+- Approve borrow requests, mark books borrowed and returned
+- Overdue fines calculated automatically on the server
+- View all borrow requests and bookings
+
+**Backend rules**
+- Booking conflict check: overlapping bookings for the same space return `409 Conflict`
+- Passwords hashed with bcrypt
+- Request validation with DTOs and `ValidationPipe` (`whitelist: true`)
+- Pagination, search and genre filtering on `GET /books`
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React, Vite, React Router, Context + useReducer |
+| Backend | NestJS, TypeScript, Passport JWT |
+| Database | PostgreSQL (Neon), Prisma ORM |
+| Testing | Jest |
+| Deployment | Vercel (frontend), Render (backend) |
+
+## Project Structure
+
+```
+library-management-system/
+├── api/        NestJS backend (Prisma, auth, books, genres, borrow requests, bookings)
+├── client/     React frontend
+├── docs/       Postman collection
+├── README.md
+├── DEPLOYMENT.md
+└── CONTRIBUTIONS.md
+```
+
+## Setup Instructions
+
+### Prerequisites
+- Node.js LTS
+- A PostgreSQL database (for example a free Neon project)
+
+### Backend
 1. `cd api`
 2. `npm install`
-3. Copy `.env.example` to `.env` and set `DATABASE_URL` to your hosted PostgreSQL connection string.
-4. `npx prisma migrate dev`
+3. Copy `.env.example` to `.env` and set:
+   - `DATABASE_URL` to your PostgreSQL connection string
+   - `JWT_SECRET` to a long random string
+4. `npx prisma migrate deploy`
 5. `npx prisma db seed`
-6. `npm run start:dev`
+6. `npm run start:dev` (runs on http://localhost:3000)
 
-## Schema Decisions
+### Frontend
+1. `cd client`
+2. `npm install`
+3. Create `client/.env` with `VITE_API_URL=http://localhost:3000`
+4. `npm run dev` (runs on http://localhost:5173)
 
-**Why Book references Genre instead of embedding it**
-
-Each Book stores a `genreId` foreign key pointing to a row in the Genre table, instead of copying the genre's name and details inside every book record.
-
-- **No duplicated data:** Genre details live in one place. If a genre is renamed, for example "Biography" to "Biographies", I update one row and every book reflects it. With embedding, I would have to edit every book.
-- **Data integrity:** PostgreSQL is a relational database, so the foreign key guarantees a Book can only point to a Genre that exists. This prevents typos like "Fictoin" creating accidental new genres.
-- **Easy queries:** Filtering books by genre is a simple lookup on `genreId`, and I can list all books in a genre through the `books` relation on Genre.
-- **One genre, many books:** This is a one-to-many relationship, which relations model naturally. Embedding is better suited to document databases like MongoDB, where nested data is the norm.
-
-**Other decisions**
-
-- `Role` is an enum (PATRON, LIBRARIAN) so a User can only ever have a valid role, and it defaults to PATRON.
-- `isbn` is unique so the same book cannot be added twice.
-- `totalCopies` and `availableCopies` are tracked separately so the system can later know how many copies are currently borrowed.
+### Tests
